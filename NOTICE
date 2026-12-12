@@ -1,0 +1,40 @@
+NOTICE
+======
+
+This plugin is derived from the open-source project:
+
+    gzh-design-skill
+    https://github.com/isjiamu/gzh-design-skill
+    Copyright (C) 2026 甲木 (Jiamu) × 摸鱼小李 (Moyu Xiaoli)
+    Licensed under the GNU Affero General Public License, version 3.
+
+What was reused and what changed
+--------------------------------
+
+Reused (copied, with minor edits):
+
+    assets/gzh-design/SKILL.md
+    assets/gzh-design/references/*.md
+    assets/gzh-design/scripts/*.py
+    assets/gzh-design/assets/preview-template.html
+    assets/gzh-design/assets/sample-article.md
+
+Changes made in this repository (2026-12):
+
+    1. SKILL.md: added a DSH runtime section; replaced `python3` with `python`;
+       pointed output paths at gzh-output/ instead of the working directory.
+    2. scripts/validate_gzh_html.py, component_lint.py, wrap_preview.py,
+       extract_docx.py: force UTF-8 stdout/stderr/stdin so they run on a
+       Windows console whose default code page is cp936.
+    3. Added the DSH bundle wrapper (index.js, package.json,
+       cordis.patch.yml, locale/, icon.svg, docs/) around the unchanged
+       skill assets.
+
+Everything else in assets/gzh-design/ is verbatim from the upstream project.
+
+License
+-------
+
+This repository is distributed under the GNU Affero General Public License
+version 3; see LICENSE (the upstream text, retained unmodified). Any
+distribution must keep this NOTICE and the upstream copyright notice.

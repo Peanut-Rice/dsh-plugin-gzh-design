@@ -1,0 +1,31 @@
+{
+  "name": "dsh-plugin-gzh-design",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "微信公众号排版助手：把 Markdown 排成可直接粘贴进公众号编辑器的 HTML，内置六套主题与平台兼容性校验。",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "assets"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Peanut-Rice/dsh-plugin-gzh-design.git"
+  },
+  "homepage": "https://github.com/Peanut-Rice/dsh-plugin-gzh-design#readme",
+  "license": "AGPL-3.0-only"
+}
