@@ -1,9 +1,9 @@
 {
   "name": "dsh-plugin-gzh-design",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "微信公众号排版助手：把 Markdown 排成可直接粘贴进公众号编辑器的 HTML，内置六套主题与平台兼容性校验。",
+  "description": "微信公众号排版助手：把 Markdown 排成可直接粘贴进公众号编辑器的 HTML，一次产出石墨极简 / 朱砂 / 青瓷三套完整排版与一个预览页。",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",

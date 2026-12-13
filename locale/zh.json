@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "公众号排版助手",
-    "description": "把 Markdown 排成可直接粘贴进公众号编辑器的 HTML，内置六套主题并提供平台兼容性校验。",
+    "description": "把 Markdown 排成可直接粘贴进公众号编辑器的 HTML，一次产出石墨极简 / 朱砂 / 青瓷三套完整排版与一个预览页。",
     "detail": "docs/DETAIL.md"
   }
 }

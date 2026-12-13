@@ -1,102 +1,83 @@
-# 六套主题的结构签名
+# 三套的标题签名与节奏
 
-保真模式去掉了编号、英文标签、引言卡和目录之后，六套主题只剩「标题 + 段落」两个元件。差异必须落在这两个元件的**形态与节奏**上，而不是只有配色。
+保真模式去掉了编号、英文标签、引言卡和目录，剩下能做文章的只有「标题 + 段落」。三套的差异必须落在**标题形态、行距、留白**上，而不是只换颜色。
 
-本文件是章节标题与节奏的**唯一来源**，SKILL.md 引用它；主题库里的编号版标题只在需要编号时使用。
+本文件是章节标题的速查表；**规范实现**在 `scripts/gzh_themes.py`，改代码后同步这里。
 
 ## 速查
 
-| 主题 | 页边距 | 正文 | 段距 | 章节标题形态 |
-|---|---|---|---|---|
-| 红白色系 | 10px | 16px / 1.9 | 20px | 左对齐 22px + 下方 48px 红短线 |
-| 石墨极简 | 10px | 16px / 1.9 | 24px | 居中 20px + 上下双细线 |
-| 留白禅意 | 20px | 16px / 2.0 | 28px | 衬线 24px 左对齐，无线，上方 64px 留白 |
-| 摸鱼绿 | 20px | 15px / 1.9 | 18px | 左对齐 22px + 前置 4×22px 绿色竖块 |
-| 摸鱼票据 | 20px | 15px / 1.9 | 20px | 左对齐 20px，上下各 2px 黑线夹住 |
-| 橄榄手记 | 12px | 16px / 1.9 | 20px | 黑底白字反白标题条 |
+| 风格 | 章节标题（H2） | 小节标题（H3） | 正文节奏 |
+|---|---|---|---|
+| 石墨极简 | 左对齐 21px 无衬线，上方 1px 通栏细线 | 17px 无衬线加粗，无装饰 | 16px / 1.85，段距 22px |
+| 朱砂 | 居中 23px 宋体，上方 26×2px 朱红短线 | 17.5px 无衬线加粗 + 3px 朱红左竖条 | 16.5px / 1.9，段距 24px |
+| 青瓷 | 左对齐 24px 宋体，下方 22×1px 青灰短线 | 18px 宋体加粗，无装饰 | 17px / 2.0，段距 26px |
 
-正文一律两端对齐、不缩进。数字锚点用 `#8C6A4A` 加粗，全篇 ≤5 处。
+正文一律两端对齐、不缩进。标题只套样式，原文一字不改（`结语：` 这类前缀也保留）。
 
 ---
-
-## 红白色系 · 编辑式
-
-```html
-<section style="margin:56px 0 20px;padding:0 10px;">
-  <h3 style="margin:0;font-size:22px;font-weight:800;color:#1C1917;letter-spacing:0.5px;line-height:1.35;text-align:left;">
-    <span leaf="">{{章节标题}}</span>
-  </h3>
-  <section style="width:48px;height:2px;background:#DC2626;margin-top:14px;">
-    <span leaf=""><br></span>
-  </section>
-</section>
-```
 
 ## 石墨极简 · 档案式
 
 ```html
-<section style="margin:48px 0 24px;padding:0 10px;">
-  <section style="padding:18px 0;border-top:1px solid #E4E4E7;border-bottom:1px solid #E4E4E7;">
-    <h3 style="margin:0;font-size:20px;font-weight:800;color:#27272A;letter-spacing:0.5px;line-height:1.35;text-align:center;">
-      <span leaf="">{{章节标题}}</span>
-    </h3>
-  </section>
-</section>
-```
-
-## 留白禅意 · 诗行式
-
-```html
-<section style="margin:64px 0 24px;padding:0 20px;">
-  <h3 style="margin:0;font-family:'Noto Serif SC',Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#2B2B2B;letter-spacing:0.8px;line-height:1.5;text-align:left;">
-    <span leaf="">{{章节标题}}</span>
+<section style="margin:56px 0 26px;">
+  <section style="height:1px;background:#D9D4CB;margin:0 0 20px;"><span leaf=""><br></span></section>
+  <h3 style="margin:0;font-size:21px;line-height:1.55;font-weight:700;letter-spacing:0.04em;color:#1B1A18;text-align:left;">
+    <span leaf="">章节标题</span>
   </h3>
 </section>
 ```
 
-## 摸鱼绿 · 杂志式
+小节：
 
 ```html
-<section style="margin:52px 0 18px;padding:0 20px;">
-  <section style="display:flex;align-items:center;gap:14px;">
-    <span style="width:4px;height:22px;background:#059669;border-radius:2px;"><span leaf=""><br></span></span>
-    <h3 style="margin:0;font-size:22px;font-weight:900;color:#111827;letter-spacing:0.3px;line-height:1.35;text-align:left;">
-      <span leaf="">{{章节标题}}</span>
-    </h3>
-  </section>
+<h4 style="margin:34px 0 12px;font-size:17px;line-height:1.6;font-weight:700;letter-spacing:0.03em;color:#1B1A18;text-align:left;"><span leaf="">小节标题</span></h4>
+```
+
+## 朱砂 · 期刊式
+
+```html
+<section style="margin:60px 0 26px;text-align:center;">
+  <section style="width:26px;height:2px;background:#B23A2E;margin:0 auto 16px;"><span leaf=""><br></span></section>
+  <h3 style="margin:0;font-family:Georgia,'Songti SC','Source Han Serif SC','Noto Serif CJK SC',SimSun,'STSong',serif;font-size:23px;line-height:1.5;font-weight:700;letter-spacing:0.06em;color:#1A1815;text-align:center;">
+    <span leaf="">章节标题</span>
+  </h3>
 </section>
 ```
 
-## 摸鱼票据 · 凭证式
+小节：
 
 ```html
-<section style="margin:52px 0 20px;padding:0 20px;">
-  <section style="padding:14px 0;border-top:2px solid #1a1a1a;border-bottom:2px solid #1a1a1a;">
-    <h3 style="margin:0;font-size:20px;font-weight:800;color:#1a1a1a;letter-spacing:0.5px;line-height:1.35;text-align:left;">
-      <span leaf="">{{章节标题}}</span>
-    </h3>
-  </section>
+<h4 style="margin:38px 0 14px;padding-left:12px;border-left:3px solid #B23A2E;font-size:17.5px;line-height:1.5;font-weight:700;letter-spacing:0.02em;color:#1A1815;text-align:left;"><span leaf="">小节标题</span></h4>
+```
+
+## 青瓷 · 留白式
+
+```html
+<section style="margin:66px 0 28px;">
+  <h3 style="margin:0;font-family:Georgia,'Songti SC','Source Han Serif SC','Noto Serif CJK SC',SimSun,'STSong',serif;font-size:24px;line-height:1.6;font-weight:700;letter-spacing:0.06em;color:#2B3630;text-align:left;">
+    <span leaf="">章节标题</span>
+  </h3>
+  <section style="margin-top:18px;width:22px;height:1px;background:#7E9A88;"><span leaf=""><br></span></section>
 </section>
 ```
 
-## 橄榄手记 · 内刊式
+小节：
 
 ```html
-<section style="margin:52px 0 20px;padding:0 12px;">
-  <section style="background:#1e1f23;padding:14px 18px;border-radius:4px;">
-    <h3 style="margin:0;font-size:20px;font-weight:800;color:#ffffff;letter-spacing:0.5px;line-height:1.4;text-align:left;font-family:'IBM Plex Sans',-apple-system,sans-serif;">
-      <span leaf="">{{章节标题}}</span>
-    </h3>
-  </section>
-</section>
+<h4 style="margin:38px 0 14px;font-family:Georgia,'Songti SC','Source Han Serif SC','Noto Serif CJK SC',SimSun,'STSong',serif;font-size:18px;line-height:1.7;font-weight:700;letter-spacing:0.04em;color:#2B3630;text-align:left;"><span leaf="">小节标题</span></h4>
 ```
 
 ---
 
-## 换主题时同步改的三处
+## 换风格时同步改的三处
 
-1. 容器页边距（10 / 12 / 20px）
-2. 正文行高与段距（见速查表）
-3. 上面的章节标题变体
+1. 正文字号 / 行高 / 段距 / 内边距（见 `typeset-baseline.md`）。
+2. 章节标题与小节标题的形态（本文件）。
+3. 引用、列表标记、分割线、图片框（见各自 `theme-*.md`）。
 
-其余（纸色、正文色、强调色、数字锚点）仍在各自的 `theme-*.md` 变量表里。
+## 共性
+
+- 章节标题前留白 ≥ 54px，给上一节收束；标题到正文 ≥ 26px。
+- 标题字号与正文相差 5–7px，靠字重（700）和留白拉层级，不靠夸张字号。
+- 标题不使用下划线、色块底、编号、英文小标。
+- 小节标题不抢章节标题：字号只比正文大 1–2px，靠加粗和间距区分。

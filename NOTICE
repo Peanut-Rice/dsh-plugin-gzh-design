@@ -11,26 +11,50 @@ This plugin is derived from the open-source project:
 What was reused and what changed
 --------------------------------
 
-Reused (copied, with minor edits):
+This repository started from the upstream skill assets and has since been
+substantially redesigned (2026-12). Reused / still derived from upstream:
 
-    assets/gzh-design/SKILL.md
-    assets/gzh-design/references/*.md
-    assets/gzh-design/scripts/*.py
-    assets/gzh-design/assets/preview-template.html
+    assets/gzh-design/SKILL.md                  (rewritten around the new workflow)
+    assets/gzh-design/references/*.md           (some files rewritten, some replaced)
+    assets/gzh-design/scripts/validate_gzh_html.py
+    assets/gzh-design/scripts/component_lint.py
+    assets/gzh-design/scripts/extract_docx.py
     assets/gzh-design/assets/sample-article.md
 
-Changes made in this repository (2026-12):
+New in this repository (not upstream):
 
-    1. SKILL.md: added a DSH runtime section; replaced `python3` with `python`;
-       pointed output paths at gzh-output/ instead of the working directory.
-    2. scripts/validate_gzh_html.py, component_lint.py, wrap_preview.py,
-       extract_docx.py: force UTF-8 stdout/stderr/stdin so they run on a
-       Windows console whose default code page is cp936.
-    3. Added the DSH bundle wrapper (index.js, package.json,
-       cordis.patch.yml, locale/, icon.svg, docs/) around the unchanged
-       skill assets.
+    assets/gzh-design/scripts/build_gzh.py      three-style build engine
+    assets/gzh-design/scripts/gzh_themes.py     the three style definitions
+    assets/gzh-design/scripts/test_build_gzh.py regression tests
+    assets/gzh-design/scripts/fixtures/         component coverage fixture
+    assets/gzh-design/assets/preview-triple.html single-file three-style preview
+    assets/gzh-design/references/theme-graphite.md
+    assets/gzh-design/references/theme-vermilion.md
+    assets/gzh-design/references/theme-celadon.md
+    the DSH bundle wrapper (index.js, package.json, cordis.patch.yml,
+    locale/, icon.svg, docs/)
 
-Everything else in assets/gzh-design/ is verbatim from the upstream project.
+Changes made to upstream material (2026-12):
+
+    1. The six upstream themes and the model-handwritten-assembly workflow
+       were replaced by three styles (石墨极简 / 朱砂 / 青瓷), implemented in
+       scripts/gzh_themes.py and rendered by scripts/build_gzh.py.
+    2. SKILL.md rewritten: one build command produces all three styles plus
+       one preview page; theme selection questions removed.
+    3. references/theme-*.md, theme-index.md, heading-signatures.md,
+       typeset-baseline.md, fidelity-mode.md, common-components.md and
+       format-normalize.md rewritten for the three-style system.
+    4. scripts/validate_gzh_html.py: added --preview mode for the embedded
+       fragments; upstream rules and gradient regression tests retained.
+    5. scripts/component_lint.py, extract_docx.py: force UTF-8 stdout/stderr
+       so they run on a Windows console whose default code page is cp936.
+    6. Removed upstream files that are no longer used by this workflow:
+       build_gallery.py, wrap_preview.py, preview-template.html, and the six
+       upstream theme libraries.
+    7. Added the DSH bundle wrapper around the skill assets.
+
+Upstream license and copyright notices are retained. Modified files are
+marked as modified from upstream as required by AGPL-3.0 section 5(a).
 
 License
 -------

@@ -58,6 +58,9 @@ CSS_NON_FUNCTION = re.compile(
 GRADIENT_BACKGROUND = re.compile(
     r"(?:^|;)\s*background(?:-image)?\s*:[^;]*\b"
     r"(?:repeating-)?(?:linear|radial|conic)-gradient\s*\(", re.I)
+# 预览页里内嵌的正文片段：<script type="text/plain" id="frag-graphite">…</script>
+PREVIEW_FRAGMENT = re.compile(
+    r'<script\b[^>]*\bid="frag-([^"]+)"[^>]*>(.*?)</script>', re.I | re.S)
 
 
 class LeafChecker(HTMLParser):
@@ -159,10 +162,39 @@ def validate(html, name="<input>"):
     return errors, warnings, checker.span_leaf_count
 
 
+def check_preview(html, name):
+    """校验预览页里内嵌的每一套正文片段（跳过预览外壳的 style/script）。"""
+    fragments = PREVIEW_FRAGMENT.findall(html)
+    if not fragments:
+        print(f"✗ {name} 里没有找到 <script type=\"text/plain\" id=\"frag-…\"> 正文片段")
+        return 1
+    print(f"📋 预览页内嵌片段校验: {name}")
+    failed = 0
+    for key, body in fragments:
+        errors, warnings, leaf_n = validate(body, key)
+        print(f"\n── {key} · span leaf {leaf_n} 处")
+        if errors:
+            failed += 1
+            for e in errors:
+                print(f"   ❌ {e}")
+        if warnings:
+            for w in warnings:
+                print(f"   ⚠️  {w}")
+        if not errors and not warnings:
+            print("   ✅ 0 ERROR / 0 WARNING")
+    if failed:
+        print(f"\n❌ {failed} 套片段有 ERROR")
+        return 1
+    print("\n✅ 全部片段无致命问题")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file", nargs="?", help="HTML 文件路径")
     ap.add_argument("--stdin", action="store_true", help="从标准输入读取")
+    ap.add_argument("--preview", action="store_true",
+                    help="把文件当作三风格预览页，校验其中内嵌的正文片段")
     args = ap.parse_args()
 
     if args.stdin or not args.file:
@@ -172,6 +204,9 @@ def main():
         with open(args.file, encoding="utf-8", errors="replace") as f:
             html = f.read()
         name = args.file
+
+    if args.preview:
+        sys.exit(check_preview(html, name))
 
     errors, warnings, leaf_n = validate(html, name)
 

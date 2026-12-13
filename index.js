@@ -2,7 +2,7 @@
  * GZH design — 把 `assets/gzh-design/SKILL.md` 注册进 DSH 技能目录。
  *
  * 只做一件事：让「公众号排版助手」这个 skill 出现在目录里、可被模型按需加载。
- * 排版流程、六套主题组件库、校验脚本都在资产目录内，由 SKILL.md 驱动。
+ * 三套风格、构建引擎、校验脚本都在资产目录内，由 SKILL.md 驱动。
  */
 
 import { readFile } from 'node:fs/promises'

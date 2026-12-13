@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE_TEXT}} · {{PREVIEW_LABEL}}</title>
+<style>
+  :root{
+    --canvas:#F1EFEA;
+    --ink:#1D1B18;
+    --muted:#6F6A62;
+    --faint:#8B8378;
+    --line:#E1DCD3;
+    --paper:#FFFFFF;
+    --serif:Georgia,'Songti SC','Source Han Serif SC','Noto Serif CJK SC',SimSun,serif;
+    --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;}
+  ::selection{background:#DCD5C8;}
+
+  /* ── 刊头 ───────────────────────────────────── */
+  .masthead{padding:66px 24px 36px;}
+  .masthead-inner{max-width:1120px;margin:0 auto;}
+  .kicker{display:flex;align-items:center;gap:14px;margin:0 0 26px;font-size:10.5px;letter-spacing:.26em;color:var(--faint);text-transform:uppercase;}
+  .kicker-line{display:inline-block;width:36px;height:1px;background:#B9B1A4;}
+  .title{font-family:var(--serif);font-size:clamp(28px,3.8vw,44px);line-height:1.32;font-weight:600;letter-spacing:.005em;margin:0 0 20px;max-width:22em;text-wrap:balance;}
+  .title-break{display:inline;}
+  .lead{font-size:14.5px;line-height:1.9;color:#5F5A52;margin:0 0 26px;max-width:46em;text-wrap:pretty;}
+  .lead b{font-weight:600;color:var(--ink);}
+  .meta{display:flex;flex-wrap:wrap;align-items:center;}
+  .meta-item{font-size:11px;letter-spacing:.1em;color:#7E776C;}
+  .meta-item + .meta-item::before{content:"／";margin:0 11px;color:#C4BCAF;}
+
+  /* ── 风格切换条 ─────────────────────────────── */
+  .bar{position:sticky;top:0;z-index:20;background:rgba(241,239,234,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .bar-inner{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;}
+  .tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1 1 auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{appearance:none;border:1px solid transparent;background:transparent;color:#726C63;padding:9px 14px;border-radius:2px;font:inherit;font-size:13px;letter-spacing:.02em;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;}
+  .tab:hover{color:var(--ink);background:rgba(255,255,255,.6);}
+  .tab.is-active{background:#FFFFFF;border-color:var(--line);color:var(--ink);}
+  .tab.is-active .tab-name{font-weight:600;}
+  .tab-dot{display:inline-block;width:7px;height:7px;border-radius:50%;}
+  .tab-idx{font-size:10px;letter-spacing:.12em;color:#A79F93;}
+  .tab.is-active .tab-idx{color:#8B8378;}
+  .tab-rule{display:inline-block;width:9px;height:9px;border:1px solid #A79F93;border-radius:1px;}
+  .bar-copy{display:flex;align-items:center;gap:14px;flex:none;}
+  .bar-label{font-size:11px;letter-spacing:.08em;color:var(--faint);}
+  .bar-label b{font-weight:600;color:var(--ink);}
+  body.is-compare .bar-copy{display:none;}
+
+  /* ── 按钮 ───────────────────────────────────── */
+  .copy{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#FFFFFF;font:inherit;font-size:12.5px;letter-spacing:.06em;padding:9px 18px;border-radius:2px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;}
+  .copy:hover{background:#000000;}
+  .copy:focus-visible,.tab:focus-visible{outline:2px solid #8C6A4A;outline-offset:2px;}
+  .copy.is-done{background:#3F6B52;border-color:#3F6B52;}
+
+  /* ── 样张 ───────────────────────────────────── */
+  .stage{width:100%;max-width:808px;margin:0 auto;padding:44px 24px 30px;}
+  .panel{margin:0 auto 40px;}
+  .panel[hidden]{display:none !important;}
+  .panel-head{max-width:745px;margin:0 auto;padding:0 2px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;}
+  .ph-left{display:flex;align-items:baseline;gap:15px;min-width:0;}
+  .ph-idx{font-family:var(--serif);font-size:13px;letter-spacing:.08em;color:#A79F93;flex:none;}
+  .ph-name{font-family:var(--serif);font-size:22px;line-height:1.3;font-weight:600;letter-spacing:.02em;margin:0;}
+  .ph-en{font-family:var(--sans);font-size:9px;font-weight:500;letter-spacing:.22em;color:#B4ACA0;margin-left:10px;vertical-align:2px;}
+  .ph-tagline{font-size:12.5px;line-height:1.7;color:#7E776C;margin:7px 0 0;}
+  .ph-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none;}
+  .ph-use{font-size:10.5px;letter-spacing:.08em;color:var(--faint);}
+  .panel-head .copy{display:none;}
+  body.is-compare .panel-head .copy{display:inline-block;}
+  .paper{max-width:745px;margin:0 auto;border:1px solid #E3DED5;box-shadow:0 1px 2px rgba(29,27,24,.04),0 34px 60px -52px rgba(29,27,24,.4);}
+  .article{padding:42px 33px 36px;}
+  body.is-compare .panel{margin-bottom:64px;}
+  body.is-compare .panel + .panel{padding-top:64px;border-top:1px solid var(--line);}
+
+  /* ── 页脚 ───────────────────────────────────── */
+  .foot{max-width:745px;margin:0 auto;padding:0 24px 84px;border-top:1px solid var(--line);padding-top:28px;font-size:12px;line-height:2;color:var(--faint);}
+  .foot p{margin:0 0 6px;}
+  .foot b{font-weight:600;color:#6F6A62;}
+  .foot .foot-mark{font-family:var(--serif);font-size:11px;letter-spacing:.18em;color:#A79F93;margin-top:18px;}
+
+  /* ── 提示 ───────────────────────────────────── */
+  .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,12px);background:var(--ink);color:#FFFFFF;font-size:13px;letter-spacing:.02em;line-height:1.5;padding:12px 22px;border-radius:2px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:760px){
+    .masthead{padding:38px 18px 26px;}
+    .kicker{margin-bottom:20px;font-size:10px;}
+    .lead{font-size:13.5px;}
+    .title{text-wrap:wrap;}
+    .title-break{display:none;}
+    .bar-inner{padding:8px 14px;gap:8px;}
+    .tab{padding:8px 10px;font-size:12.5px;}
+    .tab-idx{display:none;}
+    .bar-label{display:none;}
+    .stage{padding:28px 14px 24px;}
+    .panel-head{flex-direction:column;align-items:flex-start;gap:12px;padding-bottom:13px;}
+    .ph-right{flex-direction:row;align-items:center;justify-content:flex-end;width:100%;}
+    .ph-use{display:none;}
+    .article{padding:28px 14px 24px;}
+    .foot{padding:24px 18px 60px;}
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker"><span class="kicker-line"></span>GZH DESIGN · 公众号排版预览</p>
+    <h1 class="title">{{TITLE}}</h1>
+    <p class="lead">{{LEAD}}</p>
+    <div class="meta">{{META}}</div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="风格切换">
+  <div class="bar-inner">
+    <div class="tabs" role="tablist">{{TABS}}</div>
+    <div class="bar-copy">
+      <span class="bar-label">当前 · <b id="activeName">—</b></span>
+      <button class="copy" id="copyActive" type="button" data-copy="">复制这套</button>
+    </div>
+  </div>
+</nav>
+
+<main class="stage">
+  {{PANELS}}
+</main>
+
+<footer class="foot">
+  <p>{{FOOT_NOTE}}</p>
+  <p>复制的是<b>纯内联样式</b>的正文片段，不含本页按钮与脚本。粘贴后请在公众号编辑器里检查图片，并以深色模式再确认一次可读性。</p>
+  {{IMAGE_NOTE}}
+  <p>本页的复制按钮只在<b>系统浏览器</b>里生效；DSH 侧栏预览会禁用脚本。{{FOOT_HINT}}</p>
+  <p class="foot-mark">GZH DESIGN · 2026</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+{{FRAGMENTS}}
+
+<script>
+(function () {
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var toast = document.getElementById('toast');
+  var activeName = document.getElementById('activeName');
+  var copyActive = document.getElementById('copyActive');
+  var order = panels.map(function (p) { return p.dataset.panel; });
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+  }
+
+  function panelOf(id) {
+    return document.querySelector('[data-panel="' + id + '"]');
+  }
+
+  function setTarget(target, replace) {
+    var compare = target === 'all';
+    var exists = compare ? panels.length > 1 : order.indexOf(target) >= 0;
+    if (!exists) { target = order[0]; compare = false; }
+
+    panels.forEach(function (p) {
+      p.hidden = !(compare || p.dataset.panel === target);
+    });
+    document.body.classList.toggle('is-compare', compare);
+
+    tabs.forEach(function (t) {
+      var on = t.dataset.target === (compare ? 'all' : target);
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) {
+        try { t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      }
+    });
+
+    if (compare) {
+      activeName.textContent = '全部对照';
+      copyActive.dataset.copy = '';
+    } else {
+      var panel = panelOf(target);
+      activeName.textContent = panel ? panel.dataset.name : '';
+      copyActive.dataset.copy = target;
+    }
+
+    if (replace !== false) {
+      try { history.replaceState(null, '', '#' + (compare ? 'all' : target)); } catch (e) {}
+    }
+  }
+
+  function flash(id, ok) {
+    document.querySelectorAll('.copy[data-copy="' + id + '"]').forEach(function (btn) {
+      if (!btn.dataset.label) { btn.dataset.label = btn.textContent; }
+      btn.textContent = ok ? '已复制' : '复制失败';
+      btn.classList.toggle('is-done', ok);
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () {
+        btn.textContent = btn.dataset.label;
+        btn.classList.remove('is-done');
+      }, 1900);
+    });
+  }
+
+  function legacyCopy(html, text) {
+    var ok = false, ta = document.createElement('textarea'), handler = null;
+    handler = function (e) {
+      if (!e.clipboardData) { return; }
+      e.clipboardData.setData('text/html', html);
+      e.clipboardData.setData('text/plain', text);
+      e.preventDefault();
+    };
+    try {
+      document.addEventListener('copy', handler, { once: true });
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) { ta.parentNode.removeChild(ta); }
+      if (handler) { document.removeEventListener('copy', handler); }
+    }
+    return ok;
+  }
+
+  function copyRich(html, text) {
+    return new Promise(function (resolve) {
+      if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+        try {
+          var item = new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob([text], { type: 'text/plain' })
+          });
+          navigator.clipboard.write([item]).then(function () {
+            resolve(true);
+          }, function () {
+            resolve(legacyCopy(html, text));
+          });
+          return;
+        } catch (e) { /* fall through */ }
+      }
+      resolve(legacyCopy(html, text));
+    });
+  }
+
+  function copyFragment(id) {
+    var src = document.getElementById('frag-' + id);
+    if (!src) { showToast('没有找到这套正文，请刷新页面重试'); return; }
+    var fragment = src.textContent.trim();
+    var panel = panelOf(id);
+    var text = panel ? panel.querySelector('.article').innerText : '';
+    var name = panel ? panel.dataset.name : '';
+    copyRich(fragment, text).then(function (ok) {
+      flash(id, ok);
+      showToast(ok
+        ? '已复制「' + name + '」正文，去公众号编辑器粘贴即可'
+        : '浏览器阻止了复制，请用 Chrome / Edge 打开本页重试');
+    });
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { setTarget(tab.dataset.target); });
+  });
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.dataset.copy;
+      if (id) { copyFragment(id); }
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) { return; }
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) { return; }
+    if (e.key === '0' && panels.length > 1) { e.preventDefault(); setTarget('all'); return; }
+    var idx = ['1', '2', '3', '4'].indexOf(e.key);
+    if (idx >= 0 && order[idx]) { e.preventDefault(); setTarget(order[idx]); }
+  });
+
+  var hash = (location.hash || '').replace('#', '');
+  var initial = (hash === 'all' || order.indexOf(hash) >= 0) ? hash : order[0];
+  setTarget(initial, false);
+})();
+</script>
+</body>
+</html>

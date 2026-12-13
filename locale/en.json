@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GZH design",
-    "description": "Formats Markdown into WeChat Official Account article HTML with six built-in themes and a platform compatibility check.",
+    "description": "Formats Markdown into WeChat Official Account article HTML with three built-in styles and a single three-style preview page.",
     "detail": "docs/DETAIL.md"
   }
 }
