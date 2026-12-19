@@ -18,6 +18,7 @@
 | 表头底 | `#F8F1ED` | 表格表头 |
 | 代码底 | `#F7F4EF` | 代码块 |
 | 宋体 | Georgia + Songti/SimSun 栈 | 章节标题、文章标题 |
+| 参考文献 | `#4B423C` / `#B23A2E` / `#8C2C23` | 文献正文 / 编号 / URL 与标题 |
 | 内边距 | `1px 14px` | 正文容器（上下 1px 防 margin 塌陷） |
 
 ## 节奏
@@ -26,6 +27,7 @@
 - 章节标题 23px 宋体居中，上方 26×2px 朱红短线；上间距 60px、下间距 26px。
 - 小节标题 17.5px 无衬线加粗 + 3px 朱红左竖条；上间距 38px、下间距 14px。
 - 列表行距 10px；引用上下 28 / 24px；代码块上下 8 / 26px。
+- 参考文献 14px / 1.9 宋体，编号列 2.2em 悬挂缩进，条目距 15px；文献区上留白 60px。
 - 分割线上下 40px；图片上下 30px。
 
 ## 组件
@@ -96,6 +98,10 @@
 ```html
 <section style="margin:30px 0;padding:6px;background:#FFFFFF;border:1px solid #E5DDD3;border-radius:4px;text-align:center;"><span leaf=""><img src="图片URL" alt="" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span></section>
 ```
+
+### 参考文献与文中引用
+
+文献区上方一道暖灰通栏细线；标题 15px 宋体深朱 `#8C2C23`、字距 0.2em，上方 22×2px 朱红短线。条目 14px / 1.9 宋体、`#4B423C`，编号 `[1]` 用朱红 `#B23A2E`，URL 用深朱 `#8C2C23` 并独占一行。编号列 2.2em 悬挂缩进，条目距 15px，文献区上留白 60px。文中引用为 0.72em 深朱上标。结构与手工示例见 `common-components.md`。
 
 ### 分割线
 

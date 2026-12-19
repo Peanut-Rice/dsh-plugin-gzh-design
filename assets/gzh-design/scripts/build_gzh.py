@@ -42,6 +42,18 @@ from validate_gzh_html import validate as validate_fragment  # noqa: E402
 
 CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 NOTE_RE = re.compile(r"^(?:参考资料|参考来源|资料来源|数据来源)[：:]")
+REFERENCE_HEADINGS = {
+    "参考文献", "参考资料", "引用文献", "参考书目", "主要参考文献",
+    "references", "bibliography", "workscited",
+}
+REF_BRACKET_RE = re.compile(r"^\\?\[\s*(\d{1,3})\s*\\?\]\s*[.、:：]?\s*")
+REF_WIDE_BRACKET_RE = re.compile(
+    r"^[［【（(]\s*(\d{1,3})\s*[］】）)]\s*[.、:：]?\s*")
+REF_NUMBER_RE = re.compile(r"^(\d{1,3})\s*[.．、)）]\s+")
+REF_ENTRY_BOUNDARY_RE = re.compile(r"\\?\[\s*\d{1,3}\s*\\?\]\s+")
+REF_URL_RE = re.compile(
+    r"https?://[A-Za-z0-9\-._~:/?#\[\]@!$&'()+,;=%]+", re.I)
+REF_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
 FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})\s*([^`\s]*)\s*$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 HEADING_CJK_RE = re.compile(r"^\s{0,3}(#{1,6})(?=[\u3400-\u9fff])(.*?)\s*#*\s*$")
@@ -61,6 +73,7 @@ INLINE_RE = re.compile(
     r"(?P<code>`[^`\n]+`)"
     r"|(?P<img>!\[[^\]]*\]\([^)\n]+\))"
     r"|(?P<link>\[[^\]]+\]\([^)\n]+\))"
+    r"|(?P<cite>\\?\[\s*\d{1,3}(?:\s*[,，、;；\-–—~～]\s*\d{1,3})*\s*\\?\])"
     r"|(?P<strong>\*\*(?!\s).+?(?<!\s)\*\*|__(?!\s).+?(?<!\s)__)"
     r"|(?P<strike>~~(?!\s).+?(?<!\s)~~)"
     r"|(?P<mark>==(?!\s).+?(?<!\s)==)"
@@ -227,6 +240,64 @@ def replace_imgs_outside_code(line: str) -> str:
     )
 
 
+def is_reference_heading(text: str) -> bool:
+    key = re.sub(r"[\s:：]+", "", plain_inline(text)).lower()
+    return key in REFERENCE_HEADINGS
+
+
+def split_reference_marker(text: str) -> tuple[str, str]:
+    """拆出参考文献编号，统一成 [n]；正文一字不动。"""
+    s = text.strip()
+    for rx in (REF_BRACKET_RE, REF_WIDE_BRACKET_RE, REF_NUMBER_RE):
+        m = rx.match(s)
+        if m and m.end() < len(s):
+            return f"[{m.group(1)}]", s[m.end():].strip()
+    return "", s
+
+
+def split_reference_paragraph(text: str) -> list[str]:
+    """无空行分隔的 [1] … [2] … 段落，按编号边界拆成多条。"""
+    starts = [m.start() for m in REF_ENTRY_BOUNDARY_RE.finditer(text)
+              if m.start() == 0 or text[m.start() - 1] in " \t\n。；;"]
+    if len(starts) < 2 or starts[0] != 0:
+        return [text]
+    pieces: list[str] = []
+    for k, pos in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(text)
+        piece = text[pos:end].strip()
+        if piece:
+            pieces.append(piece)
+    return pieces or [text]
+
+
+def extract_references(blocks: list[Block]) -> list[Block]:
+    """把「参考文献 / References」章节收成一个语义块，交给主题单独排版。"""
+    out: list[Block] = []
+    current: Block | None = None
+    for b in blocks:
+        if b.kind == "heading" and is_reference_heading(b.text):
+            current = Block(kind="references", level=b.level, text=b.text)
+            out.append(current)
+            continue
+        if current is not None:
+            if b.kind == "para" and b.text.strip():
+                for piece in split_reference_paragraph(b.text):
+                    marker, body = split_reference_marker(piece)
+                    current.items.append(Item(marker=marker, text=body))
+                continue
+            if b.kind == "list" and b.items:
+                for item in b.items:
+                    marker, body = item.marker, item.text
+                    inner_marker, inner_body = split_reference_marker(item.text)
+                    if item.marker == "·" and inner_marker:
+                        marker, body = inner_marker, inner_body
+                    current.items.append(Item(marker=marker, text=body))
+                continue
+            current = None
+        out.append(b)
+    return out
+
+
 def parse_markdown(raw: str) -> list[Block]:
     raw = raw.replace("\r\n", "\n").replace("\r", "\n")
     # 富文本里常见的 <img> 先转成 Markdown 图片，后面的解析与保真检查就统一了
@@ -350,7 +421,7 @@ def parse_markdown(raw: str) -> list[Block]:
             i += 1
         blocks.append(Block(kind="para", text=join_lines(para)))
 
-    return blocks
+    return extract_references(blocks)
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -474,6 +545,9 @@ def render_inline(text: str, theme) -> str:
         elif m.group("link") is not None:
             label = re.match(r"\[([^\]]+)\]", m.group("link"))
             out.append(render_inline(label.group(1) if label else "", theme))
+        elif m.group("cite") is not None:
+            marker = m.group("cite").replace("\\[", "[").replace("\\]", "]")
+            out.append(theme.cite(marker))
         elif m.group("strong") is not None:
             inner = m.group("strong")
             inner = inner[2:-2] if inner.startswith("**") or inner.startswith("__") else inner
@@ -518,6 +592,55 @@ def escape_code_line(line: str) -> str:
     return "&nbsp;" * left + body
 
 
+def _trim_url(url: str) -> str:
+    """把 URL 末尾误吞的句读 / 不成对括号还给正文。"""
+    end = len(url)
+    while end and url[end - 1] in ".,;:!?，。；：！？、":
+        end -= 1
+    pairs = {")": "(", "]": "[", "}": "{"}
+    while end and url[end - 1] in pairs:
+        closer = url[end - 1]
+        if url[:end].count(closer) > url[:end].count(pairs[closer]):
+            end -= 1
+        else:
+            break
+    return url[:end]
+
+
+def render_reference_inline(text: str, theme) -> str:
+    """参考文献条目：保留 Markdown 行内样式，裸 URL 独占一行并可断行。"""
+    out: list[str] = []
+    pos = 0
+    while pos < len(text):
+        link = REF_MD_LINK_RE.search(text, pos)
+        url = REF_URL_RE.search(text, pos)
+        if link is not None and (url is None or link.start() <= url.start()):
+            prefix = text[pos:link.start()].rstrip()
+            if prefix:
+                out.append(render_inline(prefix, theme))
+            out.append(render_inline(link.group(1), theme))
+            out.append("<br>")
+            out.append(theme.reference_url(link.group(2)))
+            pos = link.end()
+            continue
+        if url is not None:
+            clean = _trim_url(url.group(0))
+            if not clean:
+                break
+            prefix = text[pos:url.start()].rstrip()
+            if prefix:
+                out.append(render_inline(prefix, theme))
+            if out and not out[-1].endswith("<br>"):
+                out.append("<br>")
+            out.append(theme.reference_url(clean))
+            pos = url.start() + len(clean)
+            continue
+        break
+    if pos < len(text):
+        out.append(render_inline(text[pos:], theme))
+    return "".join(out)
+
+
 def render_blocks(blocks: list[Block], theme, with_title: bool) -> str:
     parts: list[str] = []
     title_done = False
@@ -536,6 +659,10 @@ def render_blocks(blocks: list[Block], theme, with_title: bool) -> str:
                     parts.append(theme.note(render_inline(b.text, theme)))
                 else:
                     parts.append(theme.paragraph(render_inline(b.text, theme)))
+        elif b.kind == "references":
+            items = [(item.marker, render_reference_inline(item.text, theme))
+                     for item in b.items]
+            parts.append(theme.references(render_inline(b.text, theme), items))
         elif b.kind == "quote":
             paras = [render_inline(p, theme) for p in b.paras if p.strip()]
             if paras:
@@ -573,6 +700,13 @@ def plain_inline(text: str) -> str:
     return t
 
 
+def plain_reference_inline(text: str) -> str:
+    """参考文献保真基准：Markdown 链接在文献表里会同时展示题名与 URL。"""
+    text = REF_MD_LINK_RE.sub(
+        lambda m: m.group(1) + " " + m.group(2), text)
+    return plain_inline(text)
+
+
 def article_title(blocks: list[Block]) -> str:
     for b in blocks:
         if b.kind == "heading" and b.level == 1:
@@ -596,6 +730,10 @@ def expected_text(blocks: list[Block], with_title: bool) -> str:
             out.append(plain_inline(b.text))
         elif b.kind == "para":
             out.append(plain_inline(b.text))
+        elif b.kind == "references":
+            out.append(plain_inline(b.text))
+            for item in b.items:
+                out.append((item.marker or "") + plain_reference_inline(item.text))
         elif b.kind == "quote":
             out.extend(plain_inline(p) for p in b.paras)
         elif b.kind == "list":
@@ -647,11 +785,13 @@ def stats(blocks: list[Block]) -> dict[str, int]:
     words = len(re.findall(r"[A-Za-z0-9]+", text))
     return {
         "chars": cjk + words,
-        "paras": sum(1 for b in blocks if b.kind in ("para", "quote", "list")),
+        "paras": (sum(1 for b in blocks if b.kind in ("para", "quote", "list"))
+                  + sum(len(b.items) for b in blocks if b.kind == "references")),
         "images": sum(1 for b in blocks if b.kind == "image"),
         "tables": sum(1 for b in blocks if b.kind == "table"),
         "codes": sum(1 for b in blocks if b.kind == "code"),
-        "headings": sum(1 for b in blocks if b.kind == "heading"),
+        "headings": sum(1 for b in blocks if b.kind in ("heading", "references")),
+        "refs": sum(len(b.items) for b in blocks if b.kind == "references"),
     }
 
 
@@ -792,6 +932,8 @@ def write_preview(path: str, selected: list, fragments: dict[str, str],
         meta.append(f'{stats_data["tables"]} 个表格')
     if stats_data["codes"]:
         meta.append(f'{stats_data["codes"]} 段代码')
+    if stats_data.get("refs"):
+        meta.append(f'{stats_data["refs"]} 条参考文献')
     meta.append("正文宽度 677px")
     meta_html = "".join(f'<span class="meta-item">{html.escape(m)}</span>' for m in meta)
     link = ""
@@ -861,7 +1003,8 @@ def main() -> int:
     with open(args.input, encoding="utf-8", errors="replace") as f:
         raw = f.read()
     blocks = parse_markdown(raw)
-    if not any(b.kind in ("para", "heading", "list", "quote", "table", "code", "image")
+    if not any(b.kind in ("para", "heading", "list", "quote", "table", "code",
+                          "image", "references")
                for b in blocks):
         print("✗ 没有解析出任何正文内容")
         return 1

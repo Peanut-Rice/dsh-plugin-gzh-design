@@ -151,6 +151,114 @@ class FragmentTests(unittest.TestCase):
         self.assertIn("参考资料：Peter Walker, OpenRouter", b.actual_text(fragment))
 
 
+REFERENCE_SAMPLE = (
+    "# 标题\n\n"
+    "一项研究给出结论。\\[1\\]\n\n"
+    "另一项研究给出结论。[2] 以及综述。\\[1, 3\\]\n\n"
+    "### 参考文献\n\n"
+    "\\[1\\] OpenRouter. **State of AI 2026**. 2026.\n"
+    "https://openrouter.ai/state-of-ai/2026\n\n"
+    "\\[2\\] LangChain. **2027 State of Agent Engineering**. 2026.\n"
+    "https://www.langchain.com/state-of-agent-engineering\n"
+)
+
+
+class ReferenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.blocks = b.parse_markdown(REFERENCE_SAMPLE)
+        cls.references = next(x for x in cls.blocks if x.kind == "references")
+
+    def test_reference_section_is_parsed_as_one_block(self):
+        refs = [x for x in self.blocks if x.kind == "references"]
+        self.assertEqual(len(refs), 1)
+        self.assertEqual(refs[0].text, "参考文献")
+        self.assertEqual([i.marker for i in refs[0].items], ["[1]", "[2]"])
+        self.assertTrue(refs[0].items[0].text.startswith("OpenRouter."))
+        self.assertNotIn("\\[", refs[0].items[0].text)
+        self.assertTrue(refs[0].items[0].text.endswith(
+            "https://openrouter.ai/state-of-ai/2026"))
+
+    def test_reference_rendering_all_themes(self):
+        expected = b.expected_text(self.blocks, False)
+        for key, theme in th.THEMES.items():
+            fragment = b.render_blocks(self.blocks, theme, False)
+            visible = b.actual_text(fragment)
+            ratio, detail = b.fidelity_report(expected, visible)
+            self.assertEqual(ratio, 1.0, f"{key} 文字不一致：{detail}")
+            self.assertEqual(b.validate_fragment(fragment)[:2], ([], []), key)
+            # 转义的引用编号不再把反斜杠漏进正文；URL 独占一行。
+            self.assertNotIn("\\[", visible, key)
+            self.assertNotIn("2026.https://", fragment, key)
+            self.assertIn("</span><br><span", fragment, key)
+            self.assertEqual(fragment.count("vertical-align:super"), 3, key)
+            self.assertIn('text-indent:-2.2em', fragment, key)
+            self.assertIn("word-break:break-word", fragment, key)
+            self.assertIn("overflow-wrap:anywhere", fragment, key)
+            self.assertIn("OpenRouter", visible)
+            self.assertIn("https://openrouter.ai/state-of-ai/2026", visible)
+
+    def test_inline_citations_plain_and_escaped(self):
+        theme = th.get("graphite")
+        for source, marker in (("结论。\\[1\\]", "[1]"),
+                               ("结论。[2]", "[2]"),
+                               ("结论。\\[1, 3\\]", "[1, 3]")):
+            fragment = b.render_inline(source, theme)
+            self.assertIn("vertical-align:super", fragment)
+            self.assertIn("&#8288;", fragment)
+            self.assertIn(marker, b.actual_text(fragment))
+            self.assertNotIn("\\", b.actual_text(fragment))
+
+    def test_numeric_brackets_in_markdown_link_stay_a_link(self):
+        fragment = b.render_inline("[1](https://example.com)", th.get("graphite"))
+        self.assertNotIn("vertical-align:super", fragment)
+        self.assertIn("1", b.actual_text(fragment))
+
+    def test_ordered_reference_list_and_section_boundary(self):
+        raw = ("# 标题\n\n正文[1]。\n\n## References\n\n"
+               "1. First report. https://a.example/x\n"
+               "2. Second report. https://b.example/y\n\n"
+               "## 附录\n\n普通段落。\n")
+        blocks = b.parse_markdown(raw)
+        self.assertEqual([x.kind for x in blocks],
+                         ["heading", "para", "references", "heading", "para"])
+        refs = blocks[2]
+        self.assertEqual([i.marker for i in refs.items], ["1.", "2."])
+        self.assertEqual([i.text for i in refs.items], [
+            "First report. https://a.example/x",
+            "Second report. https://b.example/y",
+        ])
+        for theme in th.THEMES.values():
+            fragment = b.render_blocks(blocks, theme, False)
+            ratio, detail = b.fidelity_report(
+                b.expected_text(blocks, False), b.actual_text(fragment))
+            self.assertEqual(ratio, 1.0, detail)
+            self.assertEqual(b.validate_fragment(fragment)[:2], ([], []))
+
+    def test_bracket_entries_without_blank_lines_are_split(self):
+        raw = ("# 标题\n\n## 参考文献\n\n"
+               "[1] A. 2026. [2] B. 2027.\n")
+        refs = next(x for x in b.parse_markdown(raw) if x.kind == "references")
+        self.assertEqual([i.marker for i in refs.items], ["[1]", "[2]"])
+        self.assertEqual(refs.items[0].text, "A. 2026.")
+        self.assertEqual(refs.items[1].text, "B. 2027.")
+
+    def test_markdown_link_in_reference_keeps_title_and_url(self):
+        raw = ("# 标题\n\n正文[1]。\n\n## 参考文献\n\n"
+               "[1] 作者. [报告标题](https://example.com/report)。\n")
+        blocks = b.parse_markdown(raw)
+        for theme in th.THEMES.values():
+            fragment = b.render_blocks(blocks, theme, False)
+            visible = b.actual_text(fragment)
+            self.assertIn("报告标题", visible)
+            self.assertIn("https://example.com/report", visible)
+            self.assertEqual(fragment.count("vertical-align:super"), 1)
+            ratio, detail = b.fidelity_report(
+                b.expected_text(blocks, False), visible)
+            self.assertEqual(ratio, 1.0, detail)
+            self.assertEqual(b.validate_fragment(fragment)[:2], ([], []))
+
+
 class PreviewTests(unittest.TestCase):
     def run_cli(self, *extra, out=None):
         out = out or tempfile.mkdtemp(prefix="gzh-test-")

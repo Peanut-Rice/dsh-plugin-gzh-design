@@ -34,6 +34,15 @@
 
 三套不是同一个版式换颜色：无衬线理性 / 宋体编辑 / 宋体留白，是三种排版语汇。主题清单以 `assets/gzh-design/references/theme-index.md` 为单一来源。
 
+## 参考文献与文中引用
+
+正文里的 `[1]`、`\[1\]`、`[1,3]`、`[1–3]` 会排成小号主题深色上标，并紧跟上一句，不会让句末编号单独掉行。以「参考文献」「参考资料」「引用文献」「References」「Bibliography」等为标题的章节，会自动排成独立的参考文献区：
+
+- 条目支持 `[1]`、`\[1\]`、`（1）`、`1.` 和 Markdown 有/无序列表；无空行分隔的 `[1] … [2] …` 也会按编号拆条。
+- 编号统一对齐、条目悬挂缩进；正文与 URL 分两行，长 URL 可自然断行，不生成会被微信剥离的 `<a>`。
+- `[题名](url)` 形式的文献链接会同时保留题名与 URL；只改排版，不新增文献、不改写条目、不编造编号。
+- 三套主题各自适配：石墨用灰褐无衬线、朱砂用深朱宋体与红线、青瓷用深青宋体与青线。
+
 ## 产物
 
 ```
@@ -91,7 +100,7 @@ python assets/gzh-design/scripts/component_lint.py assets/gzh-design
 python assets/gzh-design/scripts/validate_gzh_html.py "<片段.html>"
 python assets/gzh-design/scripts/validate_gzh_html.py --preview "<预览.html>"
 
-# 引擎回归（25 个用例：解析、标点、保真、预览、图片、注脚、幂等）
+# 引擎回归（32 个用例：解析、标点、保真、预览、图片、注脚、参考文献、幂等）
 cd assets/gzh-design/scripts
 python -m unittest discover -p "test_*.py"
 ```

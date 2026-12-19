@@ -33,6 +33,8 @@
 
 每套的字号、行高、标题签名、引用/列表/表格/代码/图片样式见 `references/theme-*.md`；唯一实现是 `scripts/gzh_themes.py`。
 
+参考文献与文中引用也有专门组件：独立文献区使用小号正文、对齐的编号列与悬挂缩进，URL 独占一行并允许断行；正文里的 `[1]`、`\[1\]`、`[1,3]` 等编号变成紧跟上一句的小号上标。三套主题分别使用灰褐无衬线、深朱宋体、深青宋体，具体规范见 `assets/gzh-design/references/common-components.md` 与各 `theme-*.md`。
+
 ## 保真优先
 
 默认模式只做排版：输出里的每个字都来自原文，不新增、不删除、不改写段落。开头引言卡、本文看点、章节编号、英文标签、END 线、签名区、把正文数字再做一遍的数据卡——这些默认都不生成。原文的章节短行原样保留，只套样式。标题默认不进正文，预览页刊头显示。
@@ -49,7 +51,7 @@
 - `scripts/validate_gzh_html.py <片段.html>`：单独校验一段正文。
 - `scripts/validate_gzh_html.py --preview <预览.html>`：校验预览页里内嵌的三套片段。
 - `scripts/component_lint.py <技能目录>`：检查 `references/` 里组件规范是否有反模式。
-- `scripts/test_build_gzh.py` + `test_validate_gzh_html.py`：25 个回归用例。
+- `scripts/test_build_gzh.py` + `test_validate_gzh_html.py`：32 个回归用例。
 
 ## 已知限制
 

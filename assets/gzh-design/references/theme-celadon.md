@@ -17,6 +17,7 @@
 | 浅青底 | `#EFF4EF` | 表头 |
 | 代码底 | `#F5F7F3` | 代码块 |
 | 宋体 | Georgia + Songti/SimSun 栈 | 标题与正文全部 |
+| 参考文献 | `#46544B` / `#4C6355` | 文献正文 / 编号、URL 与标题 |
 | 内边距 | `1px 20px` | 正文容器，留白最大（上下 1px 防 margin 塌陷） |
 
 ## 节奏
@@ -25,6 +26,7 @@
 - 章节标题 24px 宋体左对齐，下方 22×1px 青灰短线；上间距 66px、下间距 28px。
 - 小节标题 18px 宋体加粗；上间距 38px、下间距 14px。
 - 列表行距 12px；引用上下 32px；代码块上下 8 / 26px。
+- 参考文献 14.5px / 1.9 宋体，编号列 2.2em 悬挂缩进，条目距 15px；文献区上留白 64px。
 - 分割线上下 42px；图片上下 30px。
 
 ## 组件
@@ -95,6 +97,10 @@
 ```html
 <section style="margin:30px 0;text-align:center;"><span leaf=""><img src="图片URL" alt="" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span></section>
 ```
+
+### 参考文献与文中引用
+
+文献区上方一道青灰通栏细线；标题 15px 宋体深青 `#4C6355`、字距 0.18em，下方 22×1px 青瓷短线。条目 14.5px / 1.9 宋体、`#46544B`，编号 `[1]` 与 URL 用深青 `#4C6355`。编号列 2.2em 悬挂缩进，URL 独占一行，条目距 15px，文献区上留白 64px。文中引用为 0.72em 深青上标。结构与手工示例见 `common-components.md`。
 
 ### 分割线
 

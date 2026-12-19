@@ -68,6 +68,17 @@ class Theme:
     strong_color = "#1B1A18"
     # 纸色（写进粘贴内容，深色模式下仍保持浅色纸面）
     paper = "#FFFFFF"
+    # 参考文献 / 文中引用
+    ref_font = SANS
+    ref_size = "14px"
+    ref_line = "1.85"
+    ref_track = "0.01em"
+    ref_text = "#4B4740"
+    ref_gap = "14px"
+    ref_top = "56px"
+    ref_marker = "#5C4A38"
+    ref_url = "#5C4A38"
+    ref_heading_color = "#6E6962"
 
     # ── 行内 ────────────────────────────────────────────────
     def strong(self, inner: str) -> str:
@@ -137,6 +148,69 @@ class Theme:
             f'<p style="margin:0;font-family:{self.body_font};font-size:13px;'
             f'line-height:1.8;letter-spacing:0.01em;color:{self.muted};'
             f'text-align:left;">{inner}</p></section>'
+        )
+
+    def cite(self, inner: str) -> str:
+        """文中引用编号：小号上标 + 强调深色，编号文字保持原样。"""
+        return (
+            f'<span style="font-size:0.72em;line-height:0;'
+            f'color:{self.accent_deep};font-weight:700;vertical-align:super;'
+            f'letter-spacing:0.02em;white-space:nowrap;">'
+            # 词连接符：让引用编号紧跟上一句，句末不会孤零零掉到下一行。
+            f'{leaf("&#8288;" + inner)}</span>'
+        )
+
+    def reference_url(self, text: str) -> str:
+        """参考文献里的裸 URL：可断行、不退化成按钮样式，也不伪造超链接。"""
+        return (
+            f'<span style="font-family:{self.ref_font};font-size:0.93em;'
+            f'letter-spacing:0;color:{self.ref_url};word-break:break-word;'
+            f'overflow-wrap:anywhere;">{leaf(text)}</span>'
+        )
+
+    @staticmethod
+    def _reference_width(items: list[tuple[str, str]]) -> str:
+        longest = max((len(marker) for marker, _ in items if marker), default=1)
+        width = max(2.2, longest * 0.55 + 0.55)
+        return f"{width:.2f}".rstrip("0").rstrip(".")
+
+    def reference_heading(self, inner: str) -> str:
+        return (
+            f'<h4 style="margin:0 0 16px;font-family:{self.heading_font};'
+            f'font-size:13px;line-height:1.6;font-weight:700;'
+            f'letter-spacing:0.18em;color:{self.ref_heading_color};'
+            f'text-align:left;">{inner}</h4>'
+        )
+
+    def references(self, heading: str,
+                   items: list[tuple[str, str]]) -> str:
+        """参考文献章节：通栏细线开场，编号对齐，条目悬挂缩进。"""
+        width = self._reference_width(items)
+        rows: list[str] = []
+        last = len(items) - 1
+        for k, (marker, body) in enumerate(items):
+            bottom = "0" if k == last else self.ref_gap
+            base = (
+                f'margin:0 0 {bottom};font-family:{self.ref_font};'
+                f'font-size:{self.ref_size};line-height:{self.ref_line};'
+                f'letter-spacing:{self.ref_track};color:{self.ref_text};'
+                f'text-align:left;'
+            )
+            if marker:
+                rows.append(
+                    f'<section style="{base}padding-left:{width}em;'
+                    f'text-indent:-{width}em;">'
+                    f'<span style="display:inline-block;width:{width}em;'
+                    f'text-indent:0;vertical-align:top;color:{self.ref_marker};'
+                    f'font-weight:700;">{leaf(marker)}</span>{body}</section>'
+                )
+            else:
+                rows.append(f'<section style="{base}">{body}</section>')
+        return (
+            f'<section style="margin:{self.ref_top} 0 0;padding-top:18px;'
+            f'border-top:1px solid {self.hairline};">'
+            f'{self.reference_heading(heading)}\n'
+            + "\n".join(rows) + "\n</section>"
         )
 
     def list_item(self, marker: str, inner: str, level: int = 0) -> str:
@@ -251,6 +325,16 @@ class Graphite(Theme):
     table_head_text = "#1B1A18"
     strong_color = "#1B1A18"
     paper = "#FFFFFF"
+    ref_font = SANS
+    ref_size = "14px"
+    ref_line = "1.85"
+    ref_track = "0.01em"
+    ref_text = "#4B4740"
+    ref_gap = "14px"
+    ref_top = "56px"
+    ref_marker = "#5C4A38"
+    ref_url = "#5C4A38"
+    ref_heading_color = "#6E6962"
 
     def h2(self, inner: str) -> str:
         return (
@@ -318,6 +402,16 @@ class Vermilion(Theme):
     table_head_text = "#7A2C25"
     strong_color = "#1A1815"
     paper = "#FFFDFB"
+    ref_font = SERIF
+    ref_size = "14px"
+    ref_line = "1.9"
+    ref_track = "0.01em"
+    ref_text = "#4B423C"
+    ref_gap = "15px"
+    ref_top = "60px"
+    ref_marker = "#B23A2E"
+    ref_url = "#8C2C23"
+    ref_heading_color = "#8C2C23"
 
     def title(self, inner: str) -> str:
         return (
@@ -343,6 +437,17 @@ class Vermilion(Theme):
             f'border-left:3px solid {self.accent};font-family:{self.body_font};'
             f'font-size:17.5px;line-height:1.5;font-weight:700;'
             f'letter-spacing:0.02em;color:{self.ink};text-align:left;">{inner}</h4>'
+        )
+
+    def reference_heading(self, inner: str) -> str:
+        return (
+            '<section style="margin:0 0 18px;">'
+            f'<section style="width:22px;height:2px;background:{self.accent};'
+            'margin:0 0 12px;"><span leaf=""><br></span></section>'
+            f'<h4 style="margin:0;font-family:{self.heading_font};font-size:15px;'
+            f'line-height:1.6;font-weight:700;letter-spacing:0.2em;'
+            f'color:{self.accent_deep};text-align:left;">{inner}</h4>'
+            '</section>'
         )
 
     def quote(self, paras: list[str]) -> str:
@@ -406,6 +511,16 @@ class Celadon(Theme):
     table_head_text = "#3F5345"
     strong_color = "#2B3630"
     paper = "#FDFCF7"
+    ref_font = SERIF
+    ref_size = "14.5px"
+    ref_line = "1.9"
+    ref_track = "0.01em"
+    ref_text = "#46544B"
+    ref_gap = "15px"
+    ref_top = "64px"
+    ref_marker = "#4C6355"
+    ref_url = "#4C6355"
+    ref_heading_color = "#4C6355"
 
     def title(self, inner: str) -> str:
         return (
@@ -430,6 +545,17 @@ class Celadon(Theme):
             f'<h4 style="margin:38px 0 14px;font-family:{self.heading_font};'
             f'font-size:18px;line-height:1.7;font-weight:700;'
             f'letter-spacing:0.04em;color:{self.ink};text-align:left;">{inner}</h4>'
+        )
+
+    def reference_heading(self, inner: str) -> str:
+        return (
+            '<section style="margin:0 0 18px;">'
+            f'<h4 style="margin:0 0 10px;font-family:{self.heading_font};'
+            f'font-size:15px;line-height:1.6;font-weight:700;'
+            f'letter-spacing:0.18em;color:{self.accent_deep};'
+            f'text-align:left;">{inner}</h4>'
+            f'<section style="width:22px;height:1px;background:{self.accent};">'
+            '<span leaf=""><br></span></section></section>'
         )
 
     def quote(self, paras: list[str]) -> str:
