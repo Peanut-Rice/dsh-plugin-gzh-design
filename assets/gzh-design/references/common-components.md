@@ -91,11 +91,12 @@
 - **URL**：裸 URL 与 `[题名](url)` 中的 URL 都单独起一行（`<br>`），可断行：`word-break:break-word;overflow-wrap:anywhere`。只保留纯文字，不生成会被微信剥离的 `<a>`；URL 末尾的句读会还给正文。
 - **文中引用**：`[1]`、`\[1\]`、`[1,3]`、`[1–3]` 等编号自动变成 `0.72em` 上标、主题深色、加粗，编号文字原样。`[1](url)` 仍按普通 Markdown 链接处理，不当作引用。
 - **防掉行**：引用编号的 `<span leaf>` 内前置 U+2060 词连接符（`&#8288;`），让句末引用紧跟上一句，不单独掉到下一行；校验与保真比对会忽略这个不可见字符。
+- **行高**：引用编号不写 `line-height:0`，继承正文的数值行高（随 `0.72em` 字号等比缩小），避免公众号预检把带引用的段落提示为「行高异常」；上标仍由 `vertical-align:super` 实现。
 
 正文引用（朱砂示例，其余两套只把 `color` 换成各自 `accent_deep`）：
 
 ```html
-<span style="font-size:0.72em;line-height:0;color:#8C2C23;font-weight:700;vertical-align:super;letter-spacing:0.02em;white-space:nowrap;"><span leaf="">&#8288;[1]</span></span>
+<span style="font-size:0.72em;color:#8C2C23;font-weight:700;vertical-align:super;letter-spacing:0.02em;white-space:nowrap;"><span leaf="">&#8288;[1]</span></span>
 ```
 
 文献区结构（朱砂示例；石墨与青瓷的字体、字号、颜色、线与留白见各自 `theme-*.md`）：

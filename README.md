@@ -42,6 +42,7 @@
 - 编号统一对齐、条目悬挂缩进；正文与 URL 分两行，长 URL 可自然断行，不生成会被微信剥离的 `<a>`。
 - `[题名](url)` 形式的文献链接会同时保留题名与 URL；只改排版，不新增文献、不改写条目、不编造编号。
 - 三套主题各自适配：石墨用灰褐无衬线、朱砂用深朱宋体与红线、青瓷用深青宋体与青线。
+- 文中引用编号继承段落行高，不单独设置 `line-height:0`，避免公众号预检把带引用的段落提示为「行高异常」。
 
 ## 产物
 
@@ -100,7 +101,7 @@ python assets/gzh-design/scripts/component_lint.py assets/gzh-design
 python assets/gzh-design/scripts/validate_gzh_html.py "<片段.html>"
 python assets/gzh-design/scripts/validate_gzh_html.py --preview "<预览.html>"
 
-# 引擎回归（32 个用例：解析、标点、保真、预览、图片、注脚、参考文献、幂等）
+# 引擎回归（36 个用例：解析、标点、保真、预览、图片、注脚、参考文献、行高校验、幂等）
 cd assets/gzh-design/scripts
 python -m unittest discover -p "test_*.py"
 ```

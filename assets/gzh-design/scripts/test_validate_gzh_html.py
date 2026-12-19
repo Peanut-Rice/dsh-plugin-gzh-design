@@ -7,6 +7,7 @@ from pathlib import Path
 from validate_gzh_html import validate
 
 WARNING_ID = "[darkmode-no-gradient]"
+LINE_HEIGHT_WARNING_ID = "[line-height-too-small]"
 
 
 def fragment(style):
@@ -75,6 +76,50 @@ class GradientBackgroundTests(unittest.TestCase):
                     text=True, encoding="utf-8", capture_output=True, check=False)
                 self.assertEqual(result.returncode, expected, result.stdout)
                 self.assertIn(WARNING_ID, result.stdout)
+
+
+class LineHeightTests(unittest.TestCase):
+    def test_too_small_line_heights_are_flagged(self):
+        cases = ["font-size:16px;line-height:0", "line-height:0.72",
+                 "LINE-HEIGHT: 1.1 !important", "line-height:90%",
+                 "line-height:0px", "line-height:10px"]
+        for style in cases:
+            with self.subTest(style=style):
+                errors, warnings, _ = validate(fragment(style))
+                self.assertEqual(errors, [])
+                found = [w for w in warnings if LINE_HEIGHT_WARNING_ID in w]
+                self.assertEqual(len(found), 1, warnings)
+                self.assertIn("行高", found[0])
+
+    def test_normal_or_inherited_line_heights_pass(self):
+        cases = ["font-size:16px;line-height:1.2", "line-height:1.45",
+                 "line-height:1.85", "line-height:2.0", "line-height:150%",
+                 "line-height:24px", "line-height:normal",
+                 "line-height:inherit", "font-size:16px",
+                 "font-family:'line-height:0'"]
+        for style in cases:
+            with self.subTest(style=style):
+                errors, warnings, _ = validate(fragment(style))
+                self.assertEqual(errors, [])
+                self.assertFalse(
+                    any(LINE_HEIGHT_WARNING_ID in w for w in warnings), warnings)
+
+    def test_reports_nested_citations_with_locations(self):
+        source = (
+            '<section style="line-height:1.85">'
+            '<p style="font-size:16px;line-height:0"><span leaf="">正文</span></p>'
+            '<p style="font-size:16px;line-height:1.9"><span style="font-size:0.72em;'
+            'line-height:0;vertical-align:super"><span leaf="">[1]</span></span></p>'
+            '</section>')
+        errors, warnings, _ = validate(source)
+        self.assertEqual(errors, [])
+        found = [w for w in warnings if LINE_HEIGHT_WARNING_ID in w]
+        self.assertEqual(len(found), 1)
+        self.assertIn("2 处行高过小", found[0])
+        p_col = source.index("<p style") + 1
+        span_col = source.index('<span style="font-size:0.72em;') + 1
+        self.assertIn(f"第 1 行 {p_col} 列 <p> line-height:0", found[0])
+        self.assertIn(f"第 1 行 {span_col} 列 <span> line-height:0", found[0])
 
 
 if __name__ == "__main__":

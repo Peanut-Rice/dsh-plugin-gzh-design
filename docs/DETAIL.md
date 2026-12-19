@@ -47,11 +47,11 @@
 
 ## 校验
 
-- `scripts/build_gzh.py` 构建时自动跑：禁用标签/属性、`<span leaf="">` 包裹、半角标点、渐变背景；以及文字保真（原文 vs 产物，去掉标点空白后必须一致）。
+- `scripts/build_gzh.py` 构建时自动跑：禁用标签/属性、`<span leaf="">` 包裹、半角标点、渐变背景、过小的 `line-height`（公众号预检会报「行高异常」）；以及文字保真（原文 vs 产物，去掉标点空白后必须一致）。
 - `scripts/validate_gzh_html.py <片段.html>`：单独校验一段正文。
 - `scripts/validate_gzh_html.py --preview <预览.html>`：校验预览页里内嵌的三套片段。
 - `scripts/component_lint.py <技能目录>`：检查 `references/` 里组件规范是否有反模式。
-- `scripts/test_build_gzh.py` + `test_validate_gzh_html.py`：32 个回归用例。
+- `scripts/test_build_gzh.py` + `test_validate_gzh_html.py`：36 个回归用例。
 
 ## 已知限制
 

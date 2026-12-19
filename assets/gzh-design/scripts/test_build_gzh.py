@@ -209,6 +209,17 @@ class ReferenceTests(unittest.TestCase):
             self.assertIn(marker, b.actual_text(fragment))
             self.assertNotIn("\\", b.actual_text(fragment))
 
+    def test_inline_citations_inherit_line_height(self):
+        """上标不能压成 line-height:0，否则公众号预检会报「行高异常」。"""
+        for key, theme in th.THEMES.items():
+            fragment = b.render_inline("结论。\\[1\\]", theme)
+            citation = re.search(
+                r'<span style="[^"]*vertical-align:super[^"]*">', fragment)
+            self.assertIsNotNone(citation, key)
+            self.assertNotIn("line-height", citation.group(0), key)
+            errors, warnings, _ = b.validate_fragment(fragment)
+            self.assertEqual((errors, warnings), ([], []), key)
+
     def test_numeric_brackets_in_markdown_link_stay_a_link(self):
         fragment = b.render_inline("[1](https://example.com)", th.get("graphite"))
         self.assertNotIn("vertical-align:super", fragment)

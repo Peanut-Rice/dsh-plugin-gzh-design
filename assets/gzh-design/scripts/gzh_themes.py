@@ -151,9 +151,13 @@ class Theme:
         )
 
     def cite(self, inner: str) -> str:
-        """文中引用编号：小号上标 + 强调深色，编号文字保持原样。"""
+        """文中引用编号：小号上标 + 强调深色，编号文字保持原样。
+
+        不写 line-height:0：公众号预检会把过小的行高提示为「行高异常」。
+        上标继承段落的数值行高，随 0.72em 字号等比缩小。
+        """
         return (
-            f'<span style="font-size:0.72em;line-height:0;'
+            f'<span style="font-size:0.72em;'
             f'color:{self.accent_deep};font-weight:700;vertical-align:super;'
             f'letter-spacing:0.02em;white-space:nowrap;">'
             # 词连接符：让引用编号紧跟上一句，句末不会孤零零掉到下一行。
